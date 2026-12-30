@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0a0b0a">
+  <meta name="description" content="Octant — an eight-agent paper-trading desk monitoring Solana and BSC DEX pools, major cryptocurrencies and major forex pairs from a virtual $85 balance. Paper only.">
+  <title>Octant — Paper trading desk</title>
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="preload" href="/static/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <!-- Functional icons only (sprite strokes inherit currentColor through .icon) -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7.5 5.2l11 6.8-11 6.8z"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0115.3-6.4L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 01-15.3 6.4L3 16"/><path d="M3 21v-5h5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4.2l9 15.6H3z"/><path d="M12 10v4.2"/><path d="M12 17.2h.01"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.2"/><path d="M12 7.8h.01"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18.5 13.5V18a1.5 1.5 0 01-1.5 1.5H6A1.5 1.5 0 014.5 18V6.5A1.5 1.5 0 016 5h4.5"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></symbol>
+  </svg>
+
+  <a class="skip-link" href="#main">Skip to dashboard</a>
+
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="brand" href="/" aria-label="Octant paper trading desk — reload dashboard">
+        <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path fill-rule="evenodd" d="M8.6 2.6h6.8l6 6v6.8l-6 6H8.6l-6-6V8.6zM12 8.3a3.7 3.7 0 100 7.4 3.7 3.7 0 000-7.4z"/>
+        </svg>
+        <span class="brand-word">Octant</span>
+      </a>
+
+      <div class="masthead-status" aria-label="Desk status">
+        <span id="status-pill" class="pill is-neutral"><span class="pill-dot" aria-hidden="true"></span><span id="status-pill-text">Connecting</span></span>
+      </div>
+
+      <nav class="masthead-actions" aria-label="Desk controls">
+        <button id="btn-rules" class="btn btn-quiet" type="button" aria-label="Trading rules and council" title="Trading rules and council">
+          <span class="btn-label">Rules</span>
+        </button>
+        <button id="btn-run" class="btn btn-outline" type="button" title="Run a scan now">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-refresh"/></svg><span class="btn-label" id="btn-run-label">Run cycle</span>
+        </button>
+        <button id="btn-pause" class="btn btn-quiet" type="button" title="Pause scheduled scans">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-pause"/></svg><span class="btn-label" id="btn-pause-label">Pause</span>
+        </button>
+        <button id="btn-stop" class="btn btn-quiet" type="button" title="Stop the current trading session and record it in history">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-stop"/></svg><span class="btn-label" id="btn-stop-label">Stop session</span>
+        </button>
+        <button id="btn-new-session" class="btn btn-accent" type="button" title="Start a fresh $85.00 session; prior sessions and logs are kept" hidden>
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-play"/></svg><span class="btn-label" id="btn-new-session-label">New session</span>
+        </button>
+        <button id="btn-reset" class="btn btn-quiet btn-quiet-danger" type="button" title="Reset the paper account to $85.00, clearing all sessions">
+          <span class="btn-label">Reset</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap" tabindex="-1">
+    <div id="banners" class="banners" aria-live="polite"></div>
+
+    <!-- ── Paper account ──────────────────────────────────────────── -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <h2 class="hero-label" id="hero-title">Paper account</h2>
+        <div class="equity-line">
+          <span id="equity-value" class="equity-value">$85.00</span>
+          <span id="equity-delta" class="delta-value is-flat">+$0.00 (+0.00%)</span>
+        </div>
+        <dl class="hero-stats">
+          <div><dt>Cash available</dt><dd id="stat-cash">$85.00</dd></div>
+          <div><dt>Marked value</dt><dd id="stat-deployed">$0.00</dd></div>
+          <div><dt>Unrealized P&amp;L</dt><dd id="stat-unrealized">$0.00</dd></div>
+          <div><dt>Realized P&amp;L</dt><dd id="stat-realized">$0.00</dd></div>
+          <div><dt>Fees paid</dt><dd id="stat-fees">$0.00</dd></div>
+        </dl>
+        <p class="hero-ticks" aria-live="off">
+          <span id="tick-cycle">Cycle 0</span>
+          <span id="tick-age">No market marks yet</span>
+          <span id="tick-next">Next scan pending</span>
+          <span id="tick-discovery">Discovery pending</span>
+        </p>
+      </div>
+
+      <div class="hero-chart">
+        <div class="chart-head">
+          <h3 class="chart-heading">Equity</h3>
+          <div class="chart-tools">
+            <div class="seg seg-sm" role="group" aria-label="Equity chart view">
+              <button type="button" class="seg-btn is-active" data-equity-mode="line" aria-pressed="true">Line</button>
+              <button type="button" class="seg-btn" data-equity-mode="candles" aria-pressed="false">Candles</button>
+            </div>
+            <p class="chart-legend mono" id="chart-legend" aria-hidden="true"></p>
+          </div>
+        </div>
+        <div id="chart-wrap" class="chart-wrap"></div>
+        <p id="chart-foot" class="chart-foot mono">Waiting for the first scan.</p>
+      </div>
+    </section>
+
+    <!-- ── Positions + risk limits ────────────────────────────────── -->
+    <section class="book" aria-labelledby="book-title">
+      <header class="section-head">
+        <h2 id="book-title">Positions</h2>
+        <p class="section-note" id="book-note">Up to three positions. Each entry can use at most half the cash on hand.</p>
+      </header>
+      <div id="slots" class="slots"></div>
+      <div id="envelope" class="envelope" aria-label="Risk limits"></div>
+    </section>
+
+    <!-- ── Markets, inspector, ledger ─────────────────────────────── -->
+    <div class="workspace">
+      <div class="workspace-main">
+        <section class="radar" aria-labelledby="radar-title">
+          <header class="panel-head">
+            <div>
+              <h2 id="radar-title">Markets</h2>
+              <p class="panel-meta" id="radar-meta">Loading…</p>
+            </div>
+            <div class="radar-tools">
+              <div class="seg" role="group" aria-label="Filter markets by group">
+                <button type="button" class="seg-btn is-active" data-chain="all" aria-pressed="true">All</button>
+                <button type="button" class="seg-btn" data-chain="solana" aria-pressed="false">Solana</button>
+                <button type="button" class="seg-btn" data-chain="bsc" aria-pressed="false">BSC</button>
+                <button type="button" class="seg-btn" data-chain="crypto" aria-pressed="false">Crypto</button>
+                <button type="button" class="seg-btn" data-chain="forex" aria-pressed="false">Forex</button>
+              </div>
+            </div>
+          </header>
+          <div id="radar-body" class="radar-body"></div>
+        </section>
+
+        <section class="inspector" id="inspector" aria-live="off">
+          <h2 id="inspector-title">Waiting for the first scan</h2>
+          <p class="muted-copy">The inspector fills in as soon as the first scan admits markets to the watchlist.</p>
+        </section>
+      </div>
+
+      <aside class="rail" aria-labelledby="ledger-title">
+        <header class="panel-head">
+          <div>
+            <h2 id="ledger-title">Decision ledger</h2>
+            <p class="panel-meta" id="ledger-session">Session —</p>
+          </div>
+          <span id="ledger-count" class="count-chip" title="Events shown / recorded this session">0</span>
+        </header>
+        <div id="ledger-filters" class="chips" role="group" aria-label="Filter ledger events">
+          <button type="button" class="chip is-active" data-ledger-filter="all" aria-pressed="true">All</button>
+          <button type="button" class="chip" data-ledger-filter="decision" aria-pressed="false">Decisions</button>
+          <button type="button" class="chip" data-ledger-filter="entry" aria-pressed="false">Entries</button>
+          <button type="button" class="chip" data-ledger-filter="exit" aria-pressed="false">Exits</button>
+          <button type="button" class="chip" data-ledger-filter="fee" aria-pressed="false">Fees</button>
+          <button type="button" class="chip" data-ledger-filter="rejected" aria-pressed="false">Rejected</button>
+          <button type="button" class="chip" data-ledger-filter="system" aria-pressed="false">System</button>
+        </div>
+        <div id="ledger-list" class="ledger-list" role="feed" aria-label="Latest ledger events" aria-busy="true"></div>
+        <footer class="rail-foot">
+          <button id="btn-open-ledger" class="btn btn-outline btn-block" type="button">Open full ledger</button>
+        </footer>
+      </aside>
+    </div>
+
+    <!-- ── Council ────────────────────────────────────────────────── -->
+    <section class="council" aria-labelledby="council-title">
+      <header class="section-head">
+        <h2 id="council-title">Council</h2>
+        <p class="section-note" id="council-note">Each agent's latest opinion on the selected market.</p>
+      </header>
+      <div id="council-grid" class="council-grid"></div>
+    </section>
+
+    <!-- ── Trade history ──────────────────────────────────────────── -->
+    <section class="history" aria-labelledby="history-title">
+      <header class="section-head">
+        <h2 id="history-title">Trade history</h2>
+        <p class="section-note">Closed trades from the current session.</p>
+      </header>
+      <div id="history-summary" class="history-summary" aria-label="Closed trade summary"></div>
+      <div id="history-body" class="history-body"></div>
+    </section>
+
+    <!-- ── Session history ────────────────────────────────────────── -->
+    <section class="sessions" aria-labelledby="sessions-title">
+      <header class="section-head">
+        <h2 id="sessions-title">Session history</h2>
+        <p class="section-note" id="sessions-note">Current and past sessions, each with its own stop-loss, balance and P&amp;L.</p>
+      </header>
+      <div id="sessions-body" class="sessions-body"></div>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap site-foot-inner">
+      <div class="foot-brand">
+        <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path fill-rule="evenodd" d="M8.6 2.6h6.8l6 6v6.8l-6 6H8.6l-6-6V8.6zM12 8.3a3.7 3.7 0 100 7.4 3.7 3.7 0 000-7.4z"/>
+        </svg>
+        <span class="brand-word">Octant</span>
+        <span id="foot-version" class="mono">v1.0.0</span>
+      </div>
+      <p class="foot-copy">Paper trading only. No wallets, no private keys, no exchange or DEX orders. DEX data from GeckoTerminal and DexScreener, crypto majors from Binance spot and FX majors from Yahoo Finance; fills are simulated at observed marks and are not executable prices. Nothing here is financial advice.</p>
+      <p class="foot-meta">Local desk at 127.0.0.1. <span id="foot-uptime">Uptime —</span></p>
+    </div>
+  </footer>
+
+  <!-- ── Rules dialog ───────────────────────────────────────────── -->
+  <dialog id="dlg-rules" class="dialog dialog-wide" aria-labelledby="rules-title">
+    <div class="dialog-shell">
+      <header class="dialog-head">
+        <h2 id="rules-title">Trading rules</h2>
+        <button class="icon-btn" type="button" data-close-dialog aria-label="Close rules" title="Close">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-x"/></svg>
+        </button>
+      </header>
+      <div class="dialog-body">
+        <div id="rules-list" class="rules-list"></div>
+        <h3 class="sub-head">The eight agents</h3>
+        <div id="rules-agents" class="rules-agents"></div>
+        <p class="fine">Paper-only mode is structural: the data layer only reads public market APIs, the engine has no wallet or order-placement code, and every control is bound to localhost.</p>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ── Full ledger dialog ─────────────────────────────────────── -->
+  <dialog id="dlg-ledger" class="dialog dialog-full" aria-labelledby="full-ledger-title">
+    <div class="dialog-shell">
+      <header class="dialog-head">
+        <h2 id="full-ledger-title">Decision ledger</h2>
+        <button class="icon-btn" type="button" data-close-dialog aria-label="Close ledger" title="Close">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-x"/></svg>
+        </button>
+      </header>
+      <div class="ledger-toolbar">
+        <label class="field">
+          <span class="field-label">Session</span>
+          <select id="full-ledger-session" class="input">
+            <option value="all">All sessions</option>
+          </select>
+        </label>
+        <label class="field">
+          <span class="field-label">Type</span>
+          <select id="full-ledger-type" class="input">
+            <option value="all">All events</option>
+            <option value="decision">Decisions</option>
+            <option value="rejected">Rejected</option>
+            <option value="entry">Entries</option>
+            <option value="exit">Exits</option>
+            <option value="fee">Fees</option>
+            <option value="system">System</option>
+          </select>
+        </label>
+        <label class="field field-grow">
+          <span class="field-label">Search</span>
+          <span class="search-wrap">
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-search"/></svg>
+            <input id="full-ledger-search" class="input" type="search" placeholder="Symbol, agent or message" autocomplete="off" spellcheck="false">
+          </span>
+        </label>
+        <div class="field">
+          <span class="field-label">Export</span>
+          <div class="export-row" role="group" aria-label="Export filtered ledger">
+            <a id="export-csv" class="btn btn-outline btn-sm" href="/api/ledger/export?format=csv" download>CSV</a>
+            <a id="export-jsonl" class="btn btn-outline btn-sm" href="/api/ledger/export?format=jsonl" download>JSONL</a>
+            <a id="export-json" class="btn btn-outline btn-sm" href="/api/ledger/export?format=json" download>JSON</a>
+          </div>
+        </div>
+        <button id="full-ledger-refresh" class="btn btn-outline btn-sm ledger-refresh" type="button">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-refresh"/></svg>Refresh
+        </button>
+      </div>
+      <p id="full-ledger-summary" class="full-ledger-summary" role="status">Loading…</p>
+      <div id="full-ledger-body" class="full-ledger-body"></div>
+    </div>
+  </dialog>
+
+  <!-- ── New session dialog (choose stop-loss) ──────────────────── -->
+  <dialog id="dlg-new-session" class="dialog dialog-narrow" aria-labelledby="new-session-title" aria-describedby="new-session-note">
+    <form id="new-session-form" class="dialog-shell" novalidate>
+      <header class="dialog-head">
+        <h2 id="new-session-title">Start a new session</h2>
+        <button class="icon-btn" type="button" data-close-dialog aria-label="Cancel and close" title="Close">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-x"/></svg>
+        </button>
+      </header>
+      <div class="dialog-body confirm-body">
+        <p id="new-session-note">A new $85.00 session starts with a clean book. Earlier sessions and logs are kept.</p>
+        <label class="field stop-field" for="new-session-stop">
+          <span class="field-label">Hard stop-loss below entry (%)</span>
+          <span class="stop-input-row">
+            <span class="stop-affix" aria-hidden="true">−</span>
+            <input id="new-session-stop" class="input stop-input" type="number" inputmode="decimal" min="1" max="50" step="0.1" value="25" autocomplete="off" aria-describedby="new-session-hint new-session-error">
+            <span class="stop-affix" aria-hidden="true">%</span>
+          </span>
+        </label>
+        <p id="new-session-hint" class="fine"></p>
+        <p id="new-session-error" class="confirm-error" role="alert" hidden></p>
+        <ul>
+          <li>Each entry gets a hard stop at entry × (1 − stop%), checked every cycle. Gaps fill at the observed mark.</li>
+          <li>Applies to new entries only; positions from the stopped session are already settled.</li>
+        </ul>
+      </div>
+      <footer class="dialog-foot">
+        <button id="new-session-cancel" class="btn btn-outline" type="button">Cancel</button>
+        <button id="new-session-ok" class="btn btn-accent" type="submit">Start session</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- ── Confirmation dialog ────────────────────────────────────── -->
+  <dialog id="dlg-confirm" class="dialog dialog-narrow" aria-labelledby="confirm-title" aria-describedby="confirm-body">
+    <div class="dialog-shell">
+      <header class="dialog-head">
+        <h2 id="confirm-title">Are you sure?</h2>
+        <button class="icon-btn" type="button" data-close-dialog aria-label="Cancel and close" title="Close">
+          <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-x"/></svg>
+        </button>
+      </header>
+      <div id="confirm-body" class="dialog-body confirm-body"></div>
+      <footer class="dialog-foot">
+        <button id="confirm-cancel" class="btn btn-outline" type="button">Cancel</button>
+        <button id="confirm-ok" class="btn btn-accent" type="button">Confirm</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <div id="toasts" class="toasts" role="status" aria-live="polite" aria-atomic="false"></div>
+  <noscript>
+    <div class="noscript">Octant needs JavaScript enabled in this browser to show the live paper-trading desk. No trading happens in the browser.</div>
+  </noscript>
+</body>
+</html>
